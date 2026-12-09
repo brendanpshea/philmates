@@ -89,21 +89,28 @@ day's wait is there so the retake tests recall, not a replay of answers just
 seen. The wait is `RETAKE_WAIT_HOURS` in `shared/scorm-api.js`. The live site
 has no gradebook, so its Reset is unchanged.
 
-## Scoring: each wrong try is worth 80% of the last
+## Scoring: one free retry, then 10 points off per wrong try
 
 Completion still needs every question right eventually, but the **score** (shown
 as `★ Score` in the top bar and sent to the LMS) rewards getting it right early.
 Students were clicking through whole lessons in five minutes and guessing until
 each answer turned green, which earned full marks and taught nothing.
 
-- **Each wrong try lowers what a question can still earn by a factor of 0.8**
-  (`RETRY_FACTOR` in `phil-core.js`): 100% on the first try, then 80%, 64%,
-  51% … A question keeps the best credit it ever earned. Wrong tries are
-  saved, so reloading the page doesn't reset them.
+- **The first retry is free. Each wrong try after it takes 10 points off what
+  a question can still earn, down to a floor of 60%**: 100%, 100%, 90%, 80%,
+  70%, 60%, 60% … The numbers are `FREE_RETRIES`, `RETRY_STEP` and
+  `RETRY_FLOOR` in `phil-core.js`. A question the student eventually gets
+  right never earns less than the floor. A question keeps the best credit it
+  ever earned. Wrong tries are saved, so reloading the page doesn't reset
+  them. (Until December 2026 each wrong try was worth 80% of the last, with no
+  floor. Saved progress from then is re-scored upward by the new rule when the
+  lesson is next opened, and never downward.)
 - **Checksets, cloze, and classify also earn partial credit on every check.**
   Each check is scored part by part, then scaled by the tries already spent,
   and the best result is kept. A first checkset check with 5 of 6 right banks
-  83%. A correct second check is worth 80%, so the question keeps the 83%.
+  83%. A correct second check is worth 100%, since the first retry is free.
+  On a third check, worth 90%, 5 of 6 right would be 75%, so the question
+  keeps the 83%.
 - **A check scores the number right ÷ the number of parts** (statements,
   blanks or rows). Nothing is taken off for a wrong part, because these are
   formative, not punitive. The cost is that guessing earns something: ticking
@@ -114,7 +121,7 @@ each answer turned green, which earned full marks and taught nothing.
 - **A multi-part miss says how many parts are wrong, never which.** "2 of
   your 6 rows are wrong" leaves the student to find them. If the red marks
   showed which ones, a random first check followed by flipping the red rows
-  would earn 80% with no knowledge at all. Unanswered and "Not sure" rows are
+  would earn full credit with no knowledge at all. Unanswered and "Not sure" rows are
   marked ?, which gives nothing away. Everything is marked once it's solved.
 - **A wrong MCQ option is struck through** and can't be picked again. The
   options reshuffle before the next try.

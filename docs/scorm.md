@@ -44,8 +44,10 @@ build installs `globalThis.PhilProgressStore` from
 Notes:
 
 - **Grade on the score, not the status.** `passed` means the student finished.
-  The score is the earned credit. Each wrong try lowers what a question can
-  still earn to 80% of the last (100%, 80%, 64% …). Checksets, cloze, and
+  The score is the earned credit. The first retry on a question is free.
+  Each wrong try after that takes 10 points off what the question can still
+  earn (100%, 100%, 90%, 80% …), down to a floor of 60% for a question the
+  student eventually gets right. Checksets, cloze, and
   classify items are scored part by part on every check, and a miss says how
   many parts are wrong but not which. A check earns the share of parts right,
   with nothing taken off for wrong ones, since the lessons are formative. A

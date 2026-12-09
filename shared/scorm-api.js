@@ -17,9 +17,11 @@
                                   "incomplete".
      cmi.core.score.raw       <- the better of this attempt's score and the best
                                   earlier attempt. An attempt's score is
-                                  round(earned credit / total * 100). Each wrong
-                                  try lowers what a question can still earn by
-                                  0.8 (100, 80, 64 …); multi-part items also bank
+                                  round(earned credit / total * 100). The first
+                                  retry is free, then each wrong try takes 10
+                                  points off what a question can still earn,
+                                  down to a floor of 60 (100, 100, 90 … 60);
+                                  multi-part items also bank
                                   partial credit per check. The reported score
                                   never falls. Reported even mid-lesson so the
                                   gradebook shows partial work.

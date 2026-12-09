@@ -41,10 +41,15 @@ const shuffledOptions = (host, nodes) =>
 /* Seconds a missed question waits before the next try, when it has no
    `review` slide to send the student to. */
 const RETRY_COOLDOWN = 10;
-/* Each wrong try multiplies what a question can still earn by this:
-   100%, 80%, 64%, 51% … */
-const RETRY_FACTOR = 0.8;
-const worthAfter = misses => RETRY_FACTOR ** misses;
+/* What a question can still earn after a number of wrong tries. The first
+   retry is free, each wrong try after it takes RETRY_STEP off, and a question
+   that is eventually solved never earns less than RETRY_FLOOR:
+   100%, 100%, 90%, 80%, 70%, 60%, 60% … */
+const FREE_RETRIES = 1;
+const RETRY_STEP = 0.1;
+const RETRY_FLOOR = 0.6;
+const worthAfter = misses =>
+  Math.max(RETRY_FLOOR, 1 - RETRY_STEP * Math.max(0, misses - FREE_RETRIES));
 // A multi-part miss says how many parts are wrong, never which.
 const countHint = (wrong, n, noun) =>
   `${wrong} of your ${n} ${noun}s ${wrong === 1 ? 'is' : 'are'} wrong. Find ${wrong === 1 ? 'it' : 'them'} and check again.`;
@@ -765,8 +770,9 @@ class PhilLesson extends HTMLElement {
   }
 
   /* ---- graded credit ----
-     Each wrong try lowers what a question can still earn: 100%, 80%, 64% …
-     (RETRY_FACTOR). Multi-part questions also bank partial credit on every
+     The first retry is free; each wrong try after it lowers what a question
+     can still earn by 10 points, down to a floor of 60% (see worthAfter).
+     Multi-part questions also bank partial credit on every
      check; see raiseCredit. A question keeps the best credit it ever earned,
      and wrong tries are saved, so reloading the page never resets them. */
   misses(qid) { return this.store.misses?.[qid] || 0; }
@@ -933,7 +939,10 @@ class PhilWidget extends HTMLElement {
     const L = this.lesson;
     const next = worthAfter(L ? L.misses(this.qid) : 1);
     const banked = L?.hasCredit(this.qid) ? L.creditOf(this.qid) : 0;
-    const head = !L?.hasCredit(this.qid)
+    const head = next >= 1 && banked < 1
+      ? (banked ? `✘ Not yet — ${pctText(banked)} so far. That try was free: getting it all right now still earns full credit`
+                : '✘ Not yet — that try was free. This question is still worth full credit')
+      : !L?.hasCredit(this.qid)
       ? `✘ Not yet — this question is now worth ${pctText(next)}`
       : next > banked
         ? `✘ Not yet — ${pctText(banked)} so far; getting it all right now earns ${pctText(next)}`
